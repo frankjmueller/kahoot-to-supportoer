@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kahoot → SupportOER</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      width: 340px;
+      min-height: 200px;
+      padding: 16px;
+      background: #fff;
+      color: #1f2937;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .header img { width: 32px; height: 32px; }
+    .header h1 { font-size: 15px; font-weight: 600; }
+    .header span { font-size: 11px; color: #6b7280; }
+
+    .section { margin-bottom: 16px; }
+    .section-title { font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+
+    .instance-input {
+      display: flex;
+      gap: 6px;
+    }
+    .instance-input input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .instance-input input:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+    .instance-input button {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .instance-input button:hover { background: #1d4ed8; }
+
+    .connected {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #166534;
+    }
+    .connected .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+
+    .quiz-card {
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .quiz-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .quiz-card .meta { font-size: 12px; color: #6b7280; }
+    .quiz-card .meta strong { color: #4b5563; }
+
+    .no-quiz {
+      text-align: center;
+      padding: 20px;
+      color: #9ca3af;
+      font-size: 13px;
+    }
+    .no-quiz .icon { font-size: 32px; margin-bottom: 8px; }
+
+    .btn-import {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-import:hover { background: #1d4ed8; }
+    .btn-import:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-import.success { background: #16a34a; }
+
+    .status {
+      text-align: center;
+      padding: 8px;
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 8px;
+    }
+    .status.error { color: #dc2626; }
+
+    .footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+      text-align: center;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+    .footer a { color: #2563eb; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Kahoot → SupportOER</h1>
+      <span>Quiz-Import per Browser-Plugin</span>
+    </div>
+  </div>
+
+  <!-- Instance connection -->
+  <div class="section">
+    <div class="section-title">SupportOER-Instanz</div>
+    <div id="instance-disconnected" class="instance-input" style="display:none;">
+      <input type="url" id="instance-url" placeholder="https://supportoer.example.de" />
+      <button id="btn-connect">OK</button>
+    </div>
+    <div id="instance-connected" class="connected" style="display:none;">
+      <div class="dot"></div>
+      <span id="instance-label"></span>
+      <button id="btn-disconnect" style="margin-left:auto; background:none; border:none; color:#dc2626; cursor:pointer; font-size:11px;">Trennen</button>
+    </div>
+  </div>
+
+  <!-- Quiz data -->
+  <div class="section">
+    <div class="section-title">Erkanntes Quiz</div>
+    <div id="quiz-found" class="quiz-card" style="display:none;">
+      <h3 id="quiz-title"></h3>
+      <div class="meta">
+        <strong id="quiz-count"></strong> Fragen
+        <span id="quiz-source"></span>
+      </div>
+    </div>
+    <div id="quiz-none" class="no-quiz">
+      <div class="icon">🔍</div>
+      <p>Kein Quiz erkannt.<br>Offne ein Quiz auf <strong>create.kahoot.it</strong>.</p>
+    </div>
+  </div>
+
+  <!-- Import button -->
+  <button id="btn-import" class="btn-import" disabled>
+    An SupportOER senden
+  </button>
+  <div id="status" class="status" style="display:none;"></div>
+
+  <div class="footer">
+    <a href="https://github.com/frankjmueller/kahoot-to-supportoer" target="_blank">GitHub</a>
+    · Universitat Bremen
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
